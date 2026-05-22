@@ -1,6 +1,6 @@
 document.addEventListener("DOMContentLoaded", () => {
   // Property Data
-  const propertiesData = {
+  const defaultPropertiesData = {
     "Luxury Villa, East Legon": {
       type: "house",
       price: "GH₵850,000",
@@ -80,6 +80,15 @@ document.addEventListener("DOMContentLoaded", () => {
       features: ["Rooftop Terrace", "Private Garden", "Communal Pool", "Gym", "24hr Security", "Backup Utilities", "Modern Fittings"]
     }
   }
+
+  // Initialize localStorage if empty
+  if (!localStorage.getItem("propertiesData")) {
+    localStorage.setItem("propertiesData", JSON.stringify(defaultPropertiesData))
+  }
+  const propertiesData = JSON.parse(localStorage.getItem("propertiesData"))
+
+  // Make it globally accessible for other scripts if needed
+  window.propertiesData = propertiesData;
 
   // Mobile Navigation
   const hamburger = document.querySelector(".hamburger")
@@ -327,6 +336,22 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
 
+  // Initial render if properties grid exists
+  const initialGrid = document.querySelector(".properties-grid");
+  // Don't auto-render if we are in the admin page (which will have its own logic)
+  if (initialGrid && !window.location.pathname.includes("admin.html")) {
+      const allProperties = Object.entries(propertiesData);
+      // On homepage, limit to 6 properties. On listings page, show all.
+      const isHomePage = window.location.pathname.endsWith("index.html") || window.location.pathname === "/" || window.location.pathname.endsWith("/");
+      const propertiesToRender = isHomePage ? allProperties.slice(0, 6) : allProperties;
+      renderProperties(propertiesToRender);
+      
+      const resultsHeader = document.querySelector(".results-header p")
+      if (resultsHeader) {
+          resultsHeader.textContent = `Showing ${propertiesToRender.length} of ${allProperties.length} properties`
+      }
+  }
+
   // Logic for Property Details Page
   if (window.location.pathname.includes("property-details.html")) {
     const urlParams = new URLSearchParams(window.location.search)
@@ -399,7 +424,7 @@ document.addEventListener("DOMContentLoaded", () => {
                                     <i class="fas fa-user"></i>
                                 </div>
                                 <div class="agent-info">
-                                    <h4>Kwesi Essel Turkson</h4>
+                                    <h4>Jayden Martey</h4>
                                     <p>Senior Agent</p>
                                 </div>
                             </div>
